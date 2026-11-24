@@ -1,0 +1,74 @@
+import asyncio, hashlib, ipaddress, json, os, time
+from datetime import datetime, timezone
+from typing import Any, AsyncGenerator, Dict, List, Literal, Optional, Type
+import httpx
+import redis.asyncio as redis
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+from app.mcore_gemini_router import MCoreGeminiRouter
+
+app = FastAPI(title="MCore AI Multi-Model Gateway (Gemini SDK + Groq + Cloudflare AI)", version="1.7.0")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "")
+REDIS_URL = f"redis://:{REDIS_PASSWORD}@redis:6379/0" if REDIS_PASSWORD else "redis://redis:6379/0"
+CACHE_TTL = int(os.getenv("CACHE_TTL_SECONDS", "3600"))
+RATE_LIMIT_PER_MIN = int(os.getenv("RATE_LIMIT_PER_MIN", "30"))
+redis_client: Optional[redis.Redis] = None
+gemini_router: Optional[MCoreGeminiRouter] = None
+gemini_init_error: Optional[str] = None
+
+class ArchitectureDecision(BaseModel):
+    title: str
+    recommended_stack: List[str]
+    risk_level: Literal["low", "medium", "high"]
+    estimated_latency_ms: int
+    rationale: str
+
+class SecurityAuditReport(BaseModel):
+    target: str
+    severity: Literal["info", "low", "medium", "high", "critical"]
+    vulnerabilities: List[str]
+    mitigations: List[str]
+    compliant: bool
+
+class IncidentRCA(BaseModel):
+    incident_summary: str
+    root_cause: str
+    affected_components: List[str]
+    remediation_steps: List[str]
+    preventive_action: str
+
+SCHEMA_REGISTRY: Dict[str, Type[BaseModel]] = {
+    "architecture_decision": ArchitectureDecision,
+    "security_audit": SecurityAuditReport,
+    "incident_rca": IncidentRCA,
+}
+
+def lookup_mcore_service_port(service_name: str) -> Dict[str, Any]:
+    """Looks up reserved loopback TCP ports in the #MCORE-NET-001 port registry."""
+    ports = {"axum_mcp_bus": 8080, "arena_gateway": 18088, "gemini_mcp_http": 18089, "academy_web": 3000, "ais_profile": 3001, "eduverse": 3002}
+    key = service_name.strip().lower().replace("-", "_")
+    return {"service": key, "bind": "127.0.0.1", "port": ports[key], "status": "reserved"} if key in ports else {"service": key, "available": list(ports.keys())}
+
+def inspect_subnet_cidr(cidr: str) -> Dict[str, Any]:
+    """Calculates network address, prefix length, and usable hosts for an IPv4 or IPv6 CIDR."""
+    net = ipaddress.ip_network(cidr.strip(), strict=False)
+    usable = net.num_addresses if net.version == 6 or net.prefixlen >= 31 else max(0, net.num_addresses - 2)
+    return {"cidr": str(net), "ip_version": f"IPv{net.version}", "network_address": str(net.network_address), "prefix_length": net.prefixlen, "usable_hosts": usable}
+
+def get_system_utc_clock() -> Dict[str, Any]:
+    """Returns current UTC ISO-8601 timestamp and Unix epoch seconds."""
+    now = datetime.now(timezone.utc)
+    return {"utc_iso": now.isoformat(), "unix_epoch": int(now.timestamp())}
+
+PYTHON_TOOLS = [lookup_mcore_service_port, inspect_subnet_cidr, get_system_utc_clock]
+TOOL_MAP = {fn.__name__: fn for fn in PYTHON_TOOLS}
+OPENAI_TOOLS = [
+    {"type": "function", "function": {"name": "lookup_mcore_service_port", "description": "Look up #MCORE-NET-001 loopback port.", "parameters": {"type": "object", "properties": {"service_name": {"type": "string"}}, "required": ["service_name"]}}},
+    {"type": "function", "function": {"name": "inspect_subnet_cidr", "description": "Calculate CIDR network & usable hosts.", "parameters": {"type": "object", "properties": {"cidr": {"type": "string"}}, "required": ["cidr"]}}},
+    {"type": "function", "function": {"name": "get_system_utc_clock", "description": "Get authoritative UTC timestamp.", "parameters": {"type": "object", "properties": {}}}},
+]
+ANTHROPIC_TOOLS = [{"name": t["function"]["name"], "description": t["function"]["description"], "input_schema": t["function"]["parameters"]} for t in OPENAI_TOOLS]

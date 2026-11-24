@@ -1,0 +1,414 @@
+import asyncio
+import hashlib
+import json
+import os
+import time
+from typing import AsyncGenerator, List, Optional
+import httpx
+import redis.asyncio as redis
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+
+app = FastAPI(title="MCore AI Multi-Model SSE Gateway", version="1.3.0")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "")
+REDIS_URL = f"redis://:{REDIS_PASSWORD}@redis:6379/0" if REDIS_PASSWORD else "redis://redis:6379/0"
+CACHE_TTL = int(os.getenv("CACHE_TTL_SECONDS", "3600"))
+RATE_LIMIT_PER_MIN = int(os.getenv("RATE_LIMIT_PER_MIN", "30"))
+redis_client: Optional[redis.Redis] = None
+
+@app.on_event("startup")
+async def startup_redis():
+    global redis_client
+    try:
+        c = redis.from_url(REDIS_URL, decode_responses=True)
+        await c.ping()
+        redis_client = c
+    except Exception:
+        redis_client = None
+
+@app.on_event("shutdown")
+async def shutdown_redis():
+    if redis_client:
+        await redis_client.aclose()
+
+class CompareRequest(BaseModel):
+    prompt: str
+    models: List[str] = ["gemini-4-argon", "claude-sonnet-4-20250514", "deepseek-chat", "gpt-4o"]
+    system_instruction: Optional[str] = "Provide a clear, high-signal, analytical response."
+    bypass_cache: bool = False
+
+class ModelResult(BaseModel):
+    model: str
+    provider: str
+    response: str
+    latency_ms: int
+    status: str
+    cached: bool = False
+
+def cache_key_for(model: str, prompt: str, sys_inst: str) -> str:
+    digest = hashlib.sha256(f"{model}::{sys_inst}::{prompt}".encode("utf-8")).hexdigest()
+    return f"mcore:arena:cache:{digest}"
+
+async def enforce_rate_limit(request: Request):
+    if not redis_client:
+        return
+    client_ip = (
+        request.headers.get("CF-Connecting-IP")
+        or request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        or (request.client.host if request.client else "unknown")
+    )
+    rk = f"mcore:arena:rl:{client_ip}:{int(time.time() // 60)}"
+    try:
+        count = await redis_client.incr(rk)
+        if count == 1:
+            await redis_client.expire(rk, 65)
+        if count > RATE_LIMIT_PER_MIN:
+            raise HTTPException(status_code=429, detail=f"Rate limit exceeded ({RATE_LIMIT_PER_MIN}/min).")
+    except HTTPException:
+        raise
+    except Exception:
+        pass
+
+def provider_for(model: str) -> str:
+    if model.startswith("gemini"):
+        return "Google DeepMind"
+    if model.startswith("claude"):
+        return "Anthropic"
+    if model.startswith("deepseek"):
+        return "DeepSeek"
+    return "OpenAI"
+
+async def stream_upstream_tokens(
+    client: httpx.AsyncClient, model: str, prompt: str, sys_inst: str
+) -> AsyncGenerator[str, None]:
+    if model.startswith("gemini"):
+        api_key = os.getenv("GEMINI_API_KEY", "")
+        if not api_key or api_key.startswith("replace_"):
+            for tok in (f"[{model} Standby] ", "Configure GEMINI_API_KEY ", "in .env for live SSE."):
+                await asyncio.sleep(0.06)
+                yield tok
+            return
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse"
+        payload = {"system_instruction": {"parts": [{"text": sys_inst}]}, "contents": [{"parts": [{"text": prompt}]}]}
+        async with client.stream("POST", url, headers={"x-goog-api-key": api_key}, json=payload, timeout=60.0) as r:
+            r.raise_for_status()
+            async for line in r.aiter_lines():
+                if not line.startswith("data:"):
+                    continue
+                raw = line[5:].strip()
+                if not raw or raw == "[DONE]":
+                    continue
+                evt = json.loads(raw)
+                for cand in evt.get("candidates", []):
+                    for part in cand.get("content", {}).get("parts", []):
+                        if part.get("text"):
+                            yield part["text"]
+
+    elif model.startswith("claude"):
+        api_key = os.getenv("ANTHROPIC_API_KEY", "")
+        if not api_key or api_key.startswith("replace_"):
+            for tok in (f"[{model} Standby] ", "Configure ANTHROPIC_API_KEY ", "in .env for live SSE."):
+                await asyncio.sleep(0.06)
+                yield tok
+            return
+        async with client.stream(
+            "POST",
+            "https://api.anthropic.com/v1/messages",
+            headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+            json={"model": model, "max_tokens": 2048, "stream": True, "system": sys_inst, "messages": [{"role": "user", "content": prompt}]},
+            timeout=60.0,
+        ) as r:
+            r.raise_for_status()
+            async for line in r.aiter_lines():
+                if not line.startswith("data:"):
+                    continue
+                raw = line[5:].strip()
+                if not raw:
+                    continue
+                evt = json.loads(raw)
+                if evt.get("type") == "content_block_delta":
+                    delta = evt.get("delta", {})
+                    if delta.get("type") == "text_delta" and delta.get("text"):
+                        yield delta["text"]
+
+    else:
+        is_ds = model.startswith("deepseek")
+        api_key = os.getenv("DEEPSEEK_API_KEY" if is_ds else "OPENAI_API_KEY", "")
+        endpoint = "https://api.deepseek.com/chat/completions" if is_ds else "https://api.openai.com/v1/chat/completions"
+        if not api_key or api_key.startswith("replace_"):
+            env_name = "DEEPSEEK_API_KEY" if is_ds else "OPENAI_API_KEY"
+            for tok in (f"[{model} Standby] ", f"Configure {env_name} ", "in .env for live SSE."):
+                await asyncio.sleep(0.06)
+                yield tok
+            return
+        async with client.stream(
+            "POST",
+            endpoint,
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={"model": model, "stream": True, "messages": [{"role": "system", "content": sys_inst}, {"role": "user", "content": prompt}]},
+            timeout=60.0,
+        ) as r:
+            r.raise_for_status()
+            async for line in r.aiter_lines():
+                if not line.startswith("data:"):
+                    continue
+                raw = line[5:].strip()
+                if not raw or raw == "[DONE]":
+                    continue
+                evt = json.loads(raw)
+                for ch in evt.get("choices", []):
+                    txt = ch.get("delta", {}).get("content")
+                    if txt:
+                        yield txt
+
+async def stream_worker(
+    queue: asyncio.Queue, client: httpx.AsyncClient, model: str, prompt: str, sys_inst: str, bypass_cache: bool
+):
+    start = time.perf_counter()
+    prov = provider_for(model)
+    ck = cache_key_for(model, prompt, sys_inst)
+    try:
+        if redis_client and not bypass_cache:
+            cached_raw = await redis_client.get(ck)
+            if cached_raw:
+                item = json.loads(cached_raw)
+                await queue.put({"type": "chunk", "model": model, "provider": prov, "delta": item["response"]})
+                await queue.put({"type": "done", "model": model, "provider": prov, "latency_ms": 1, "status": item["status"], "cached": True})
+                return
+
+        parts: List[str] = []
+        async for delta in stream_upstream_tokens(client, model, prompt, sys_inst):
+            parts.append(delta)
+            await queue.put({"type": "chunk", "model": model, "provider": prov, "delta": delta})
+
+        full_text = "".join(parts)
+        latency = int((time.perf_counter() - start) * 1000)
+        status = "standby" if full_text.startswith(f"[{model} Standby]") else "ok"
+        if redis_client and full_text:
+            res_obj = ModelResult(model=model, provider=prov, response=full_text, latency_ms=latency, status=status, cached=False)
+            await redis_client.setex(ck, CACHE_TTL, res_obj.model_dump_json())
+        await queue.put({"type": "done", "model": model, "provider": prov, "latency_ms": latency, "status": status, "cached": False})
+    except Exception as exc:
+        latency = int((time.perf_counter() - start) * 1000)
+        await queue.put({"type": "chunk", "model": model, "provider": prov, "delta": f"\n[Stream Error] {exc}"})
+        await queue.put({"type": "done", "model": model, "provider": prov, "latency_ms": latency, "status": "error", "cached": False})
+
+@app.get("/api/health")
+async def health():
+    redis_ok = False
+    if redis_client:
+        try:
+            redis_ok = bool(await redis_client.ping())
+        except Exception:
+            redis_ok = False
+    return {"status": "healthy", "service": "mcore-ai-gateway", "version": "1.3.0", "sse": True, "redis_cache": "connected" if redis_ok else "degraded"}
+
+@app.post("/api/compare/stream")
+async def compare_models_stream(req: CompareRequest, request: Request):
+    await enforce_rate_limit(request)
+    if not req.prompt.strip():
+        raise HTTPException(status_code=400, detail="Prompt cannot be empty")
+    sys_inst = req.system_instruction or ""
+
+    async def event_generator() -> AsyncGenerator[str, None]:
+        queue: asyncio.Queue = asyncio.Queue()
+        async with httpx.AsyncClient() as client:
+            tasks = [
+                asyncio.create_task(stream_worker(queue, client, m, req.prompt, sys_inst, req.bypass_cache))
+                for m in req.models
+            ]
+            done_count = 0
+            total = len(tasks)
+            try:
+                while done_count < total:
+                    if await request.is_disconnected():
+                        break
+                    evt = await queue.get()
+                    if evt.get("type") == "done":
+                        done_count += 1
+                    yield f"data: {json.dumps(evt)}\n\n"
+                yield 'data: {"type":"stream_complete"}\n\n'
+            finally:
+                for t in tasks:
+                    if not t.done():
+                        t.cancel()
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "Connection": "keep-alive", "X-Accel-Buffering": "no"},
+    )
+
+def provider_for(model: str) -> str:
+    if model.startswith("gemini"):
+        return "Google DeepMind"
+    if model.startswith("claude"):
+        return "Anthropic"
+    if model.startswith("deepseek"):
+        return "DeepSeek"
+    return "OpenAI"
+
+async def stream_upstream_tokens(
+    client: httpx.AsyncClient, model: str, prompt: str, sys_inst: str
+) -> AsyncGenerator[str, None]:
+    if model.startswith("gemini"):
+        api_key = os.getenv("GEMINI_API_KEY", "")
+        if not api_key or api_key.startswith("replace_"):
+            for tok in (f"[{model} Standby] ", "Configure GEMINI_API_KEY ", "in .env for live SSE."):
+                await asyncio.sleep(0.06)
+                yield tok
+            return
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse"
+        payload = {"system_instruction": {"parts": [{"text": sys_inst}]}, "contents": [{"parts": [{"text": prompt}]}]}
+        async with client.stream("POST", url, headers={"x-goog-api-key": api_key}, json=payload, timeout=60.0) as r:
+            r.raise_for_status()
+            async for line in r.aiter_lines():
+                if not line.startswith("data:"):
+                    continue
+                raw = line[5:].strip()
+                if not raw or raw == "[DONE]":
+                    continue
+                evt = json.loads(raw)
+                for cand in evt.get("candidates", []):
+                    for part in cand.get("content", {}).get("parts", []):
+                        if part.get("text"):
+                            yield part["text"]
+
+    elif model.startswith("claude"):
+        api_key = os.getenv("ANTHROPIC_API_KEY", "")
+        if not api_key or api_key.startswith("replace_"):
+            for tok in (f"[{model} Standby] ", "Configure ANTHROPIC_API_KEY ", "in .env for live SSE."):
+                await asyncio.sleep(0.06)
+                yield tok
+            return
+        async with client.stream(
+            "POST",
+            "https://api.anthropic.com/v1/messages",
+            headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+            json={"model": model, "max_tokens": 2048, "stream": True, "system": sys_inst, "messages": [{"role": "user", "content": prompt}]},
+            timeout=60.0,
+        ) as r:
+            r.raise_for_status()
+            async for line in r.aiter_lines():
+                if not line.startswith("data:"):
+                    continue
+                raw = line[5:].strip()
+                if not raw:
+                    continue
+                evt = json.loads(raw)
+                if evt.get("type") == "content_block_delta":
+                    delta = evt.get("delta", {})
+                    if delta.get("type") == "text_delta" and delta.get("text"):
+                        yield delta["text"]
+
+    else:
+        is_ds = model.startswith("deepseek")
+        api_key = os.getenv("DEEPSEEK_API_KEY" if is_ds else "OPENAI_API_KEY", "")
+        endpoint = "https://api.deepseek.com/chat/completions" if is_ds else "https://api.openai.com/v1/chat/completions"
+        if not api_key or api_key.startswith("replace_"):
+            env_name = "DEEPSEEK_API_KEY" if is_ds else "OPENAI_API_KEY"
+            for tok in (f"[{model} Standby] ", f"Configure {env_name} ", "in .env for live SSE."):
+                await asyncio.sleep(0.06)
+                yield tok
+            return
+        async with client.stream(
+            "POST",
+            endpoint,
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={"model": model, "stream": True, "messages": [{"role": "system", "content": sys_inst}, {"role": "user", "content": prompt}]},
+            timeout=60.0,
+        ) as r:
+            r.raise_for_status()
+            async for line in r.aiter_lines():
+                if not line.startswith("data:"):
+                    continue
+                raw = line[5:].strip()
+                if not raw or raw == "[DONE]":
+                    continue
+                evt = json.loads(raw)
+                for ch in evt.get("choices", []):
+                    txt = ch.get("delta", {}).get("content")
+                    if txt:
+                        yield txt
+
+async def stream_worker(
+    queue: asyncio.Queue, client: httpx.AsyncClient, model: str, prompt: str, sys_inst: str, bypass_cache: bool
+):
+    start = time.perf_counter()
+    prov = provider_for(model)
+    ck = cache_key_for(model, prompt, sys_inst)
+    try:
+        if redis_client and not bypass_cache:
+            cached_raw = await redis_client.get(ck)
+            if cached_raw:
+                item = json.loads(cached_raw)
+                await queue.put({"type": "chunk", "model": model, "provider": prov, "delta": item["response"]})
+                await queue.put({"type": "done", "model": model, "provider": prov, "latency_ms": 1, "status": item["status"], "cached": True})
+                return
+
+        parts: List[str] = []
+        async for delta in stream_upstream_tokens(client, model, prompt, sys_inst):
+            parts.append(delta)
+            await queue.put({"type": "chunk", "model": model, "provider": prov, "delta": delta})
+
+        full_text = "".join(parts)
+        latency = int((time.perf_counter() - start) * 1000)
+        status = "standby" if full_text.startswith(f"[{model} Standby]") else "ok"
+        if redis_client and full_text:
+            res_obj = ModelResult(model=model, provider=prov, response=full_text, latency_ms=latency, status=status, cached=False)
+            await redis_client.setex(ck, CACHE_TTL, res_obj.model_dump_json())
+        await queue.put({"type": "done", "model": model, "provider": prov, "latency_ms": latency, "status": status, "cached": False})
+    except Exception as exc:
+        latency = int((time.perf_counter() - start) * 1000)
+        await queue.put({"type": "chunk", "model": model, "provider": prov, "delta": f"\n[Stream Error] {exc}"})
+        await queue.put({"type": "done", "model": model, "provider": prov, "latency_ms": latency, "status": "error", "cached": False})
+
+@app.get("/api/health")
+async def health():
+    redis_ok = False
+    if redis_client:
+        try:
+            redis_ok = bool(await redis_client.ping())
+        except Exception:
+            redis_ok = False
+    return {"status": "healthy", "service": "mcore-ai-gateway", "version": "1.3.0", "sse": True, "redis_cache": "connected" if redis_ok else "degraded"}
+
+@app.post("/api/compare/stream")
+async def compare_models_stream(req: CompareRequest, request: Request):
+    await enforce_rate_limit(request)
+    if not req.prompt.strip():
+        raise HTTPException(status_code=400, detail="Prompt cannot be empty")
+    sys_inst = req.system_instruction or ""
+
+    async def event_generator() -> AsyncGenerator[str, None]:
+        queue: asyncio.Queue = asyncio.Queue()
+        async with httpx.AsyncClient() as client:
+            tasks = [
+                asyncio.create_task(stream_worker(queue, client, m, req.prompt, sys_inst, req.bypass_cache))
+                for m in req.models
+            ]
+            done_count = 0
+            total = len(tasks)
+            try:
+                while done_count < total:
+                    if await request.is_disconnected():
+                        break
+                    evt = await queue.get()
+                    if evt.get("type") == "done":
+                        done_count += 1
+                    yield f"data: {json.dumps(evt)}\n\n"
+                yield 'data: {"type":"stream_complete"}\n\n'
+            finally:
+                for t in tasks:
+                    if not t.done():
+                        t.cancel()
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "Connection": "keep-alive", "X-Accel-Buffering": "no"},
+    )
