@@ -1,0 +1,13 @@
+[Unit]
+Description=MCore Dedicated Cloudflare QUIC Tunnel (mcore-ai-plane)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/cloudflared tunnel --config /home/mcoreai/.cloudflared/mcore-ai-plane.yml run mcore-ai-plane
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

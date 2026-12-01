@@ -1,0 +1,15 @@
+name: MCore AI Hack23 CI/CD
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify non-root Alpine Dockerfile
+        run: grep -q "USER 1003:1003" Dockerfile.alpine-nonroot || exit 1
+      - name: Build Alpine container image
+        run: docker build -f Dockerfile.alpine-nonroot -t mcore-ai-arena:alpine-1003 .
