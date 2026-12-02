@@ -61,3 +61,12 @@ def providers():
 @app.get("/ssh/status", dependencies=[Depends(authorize)])
 def ssh_status():
     return {"client_available":bool(shutil.which("ssh")),"execution":"disabled","reason":"Target allowlist and authorization required"}
+
+# ARENA_OPERATIONS_V21
+import operations
+@app.get("/operations", dependencies=[Depends(authorize)])
+def operations_status():
+    return operations.snapshot()
+@app.get("/provider-readiness", dependencies=[Depends(authorize)])
+def provider_readiness():
+    return operations.providers()

@@ -4,7 +4,7 @@ pub async fn proxy(Path(path): Path<String>, method: Method, headers: HeaderMap,
     let allowed = match path.as_str() {
         "health" => method == Method::GET,
         "workspaces" | "jobs" => method == Method::GET || method == Method::POST,
-        "providers" | "ssh/status" => method == Method::GET,
+        "providers" | "ssh/status" | "operations" | "provider-readiness" => method == Method::GET,
         _ => false,
     };
     if !allowed { return StatusCode::NOT_FOUND.into_response(); }

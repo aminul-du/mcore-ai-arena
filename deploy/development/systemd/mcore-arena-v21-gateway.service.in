@@ -1,0 +1,18 @@
+[Unit]
+Description=MCore Arena Hybrid Development Gateway
+After=mcore-arena-v21-workspace.service
+Requires=mcore-arena-v21-workspace.service
+
+[Service]
+Type=simple
+WorkingDirectory=@ARENA_REPO@
+Environment=ARENA_PORT=18192
+ExecStart=@ARENA_REPO@/target/release/arena-gateway
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

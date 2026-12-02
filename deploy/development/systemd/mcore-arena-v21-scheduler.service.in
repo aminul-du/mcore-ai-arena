@@ -1,0 +1,17 @@
+[Unit]
+Description=MCore Arena Local Monitoring Scheduler
+After=mcore-arena-v21-workspace.service
+Requires=mcore-arena-v21-workspace.service
+
+[Service]
+Type=simple
+EnvironmentFile=@ARENA_STATE@/runtime/workspace.env
+ExecStart=@ARENA_VENV@/bin/python @ARENA_REPO@/services/scheduler/worker.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

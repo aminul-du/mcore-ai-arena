@@ -1,0 +1,18 @@
+[Unit]
+Description=MCore Arena v2.1 Workspace Development Service
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/arena-enterprise-v21-migration/services/workspace
+EnvironmentFile=%h/.local/state/arena-v21/runtime/workspace.env
+ExecStart=@ARENA_VENV@/bin/python -m uvicorn main:app --host 127.0.0.1 --port 18191
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

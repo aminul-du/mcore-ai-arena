@@ -36,3 +36,18 @@ Loopback isolation: PASS
 Provider execution: NOT TESTED
 SSH execution: NOT TESTED
 Production acceptance: BLOCKED
+
+## Operations integration
+2026-12-02T09:55:49+06:00
+Python 3.14.0
+v26.13.1
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Authenticated operations API: PASS
+Operations browser test: PASS
+TCP availability monitoring: PASS
+Provider discovery: PASS
+Provider authentication and execution: NOT TESTED
+Pulse telemetry ingestion: NOT TESTED
+Systemd deployment templates: PARTIAL
+Remote CI: NOT TESTED
+Production acceptance: BLOCKED
