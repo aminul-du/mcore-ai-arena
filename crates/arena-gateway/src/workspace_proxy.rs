@@ -5,6 +5,8 @@ pub async fn proxy(Path(path): Path<String>, method: Method, headers: HeaderMap,
         "health" => method == Method::GET,
         "workspaces" | "jobs" => method == Method::GET || method == Method::POST,
         "providers" | "ssh/status" | "operations" | "provider-readiness" => method == Method::GET,
+        "enterprise/providers" | "enterprise/ssh" => method == Method::GET,
+        "enterprise/prepare" => method == Method::POST,
         _ => false,
     };
     if !allowed { return StatusCode::NOT_FOUND.into_response(); }

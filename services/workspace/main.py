@@ -70,3 +70,15 @@ def operations_status():
 @app.get("/provider-readiness", dependencies=[Depends(authorize)])
 def provider_readiness():
     return operations.providers()
+
+# ENTERPRISE_FEATURES_V21
+import enterprise
+@app.get("/enterprise/providers", dependencies=[Depends(authorize)])
+def enterprise_providers():
+    return enterprise.inventory()
+@app.post("/enterprise/prepare", dependencies=[Depends(authorize)])
+def enterprise_prepare(req: enterprise.ProviderRequest):
+    return enterprise.prepare(req)
+@app.get("/enterprise/ssh", dependencies=[Depends(authorize)])
+def enterprise_ssh():
+    return enterprise.ssh_policy()
