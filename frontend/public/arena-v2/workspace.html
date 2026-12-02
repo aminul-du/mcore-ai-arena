@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arena Persistent Workspace</title><link rel="stylesheet" href="workspace.css"></head>
+<body><main><header><h1>MCore Arena | Persistent Workspace</h1><a href="/">Back to Arena</a></header>
+<section><h2>Local authorization</h2><label for="token">Workspace access token</label><input id="token" type="password" autocomplete="off"><button id="connect">Connect</button></section>
+<section><h2>Workspace</h2><label for="name">Name</label><input id="name" value="My workspace"><label for="content">Content</label><textarea id="content" rows="10"></textarea><button id="save">Save to server</button><button id="list">List workspaces</button></section>
+<section><h2>Job queue</h2><select id="kind" aria-label="Job type"><option>research</option><option>coding</option><option>monitoring</option><option>documentation</option></select><button id="queue">Queue job record</button><button id="jobs">List jobs</button><p>Job execution remains disabled.</p></section>
+<section><h2>Provider discovery</h2><button id="providers">Check providers</button><p>Provider execution and SSH remain disabled.</p></section>
+<pre id="result" role="status" aria-live="polite"></pre></main><script src="workspace.js"></script></body></html>
