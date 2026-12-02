@@ -1,0 +1,43 @@
+{
+  "timestamp_utc": "20261202T002430Z",
+  "mcore_d8_status": "PARTIAL",
+  "local_acceptance": {
+    "arena_18088_http": "200",
+    "mcp_18089_http": "200",
+    "mcp_tools_list": "YES",
+    "pulse_18090_http": "200"
+  },
+  "public_acceptance": {
+    "ARENA_PUBLIC": "PASS",
+    "MCP_PUBLIC_AUTHENTICATED": "FAIL",
+    "MCP_UNAUTHORIZED_ACCESS": "FAIL",
+    "PULSE_PUBLIC_AUTHENTICATED": "FAIL",
+    "PULSE_UNAUTHORIZED_ACCESS": "FAIL",
+    "TUNNEL_HEALTH": "PASS",
+    "tunnel_pid": "126312",
+    "DNS_MAPPING": "FAIL",
+    "mcp_v4": "NONE",
+    "mcp_v6": "NONE",
+    "pulse_v4": "NONE",
+    "pulse_v6": "NONE",
+    "tcp443": "NO",
+    "CLOUDFLARE_CONTROL_PLANE": "PARTIAL_AUTH_UNAVAILABLE",
+    "cf_api_diag": "verify=400,zone=400,tunnel=400,access=400",
+    "LEGACY_TOKEN_REMEDIATION": "BLOCKED"
+  },
+  "application_and_provider_readiness": {
+    "APPLICATION_DEMO_MODE": "VERIFIED",
+    "PRODUCTION_PROVIDER_KEYS": "CONFIGURED"
+  },
+  "governance_and_portability": {
+    "BACKUP_VERIFIED": "YES",
+    "ROLLBACK_VERIFIED": "YES",
+    "GITHUB_SYNC": "YES",
+    "verified_git_sha": "409c6e9f4bb31bc343948b7f8ef4e6ce9d0f0072",
+    "RELEASE_TAG_VERIFIED": "NO",
+    "UNRELATED_PROJECTS_PRESERVED": "YES",
+    "DHAKA_VPS_PACKAGE": "READY",
+    "DHAKA_VPS_CUTOVER": "NOT_EXECUTED"
+  },
+  "unresolved_blockers": ["cf_api_auth:CF API token check (verify=400,zone=400,tunnel=400,access=400; non-200 or malformed/expired token)", "legacy_token_remediation:Requires Cloudflare Zero Trust token rotation/revocation for ee70463d-b74c-4f11-b2ef-3280f04068b0 (CF API 401/unavailable)", "dns_mapping:Missing v4/v6 resolution for mcp or pulse", "mcp_unauth_access:Expected 401/403/302, got HTTP 400", "mcp_public_auth:Missing service token creds or external auth handshake incomplete", "pulse_unauth_access:Expected 401/403/302, got HTTP 200", "pulse_public_auth:Missing CF_PULSE_COOKIE or external authenticated Pulse check incomplete"]
+}

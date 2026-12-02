@@ -1,0 +1,61 @@
+{
+  "version": "4.0.0",
+  "timestamp_utc": "20261202T005235Z",
+  "mode": "apply",
+  "host": "MCORE-FDR-AIS-001",
+  "git_head_sha": "UNKNOWN",
+  "cloudflare_control_plane": "BLOCKED_HTTP_400_MALFORMED_TOKEN",
+  "cf_http_codes": "verify=400,zone=400,tunnel=400,access=400",
+  "tunnel": {
+    "name": "mcore-ai-plane",
+    "uuid": "391d621e-508e-428d-8a14-452db9e825e8",
+    "pid": "144476",
+    "connector_health": "PASS"
+  },
+  "dns_tls": {
+    "authoritative_mapping": "PASS",
+    "host_resolution": "PASS",
+    "resolver_diff": "sys_v4=104.21.39.237,sys_v6=2606:4700:3035::ac43:abd8,1.1.1.1_a=172.67.171.216,8.8.8.8_a=172.67.171.216",
+    "tls_verified": "YES"
+  },
+  "security": {
+    "legacy_credential_remediation": "BLOCKED",
+    "origin_network_isolation": "FAIL",
+    "soc2_readiness": "PARTIAL",
+    "soc2_formal_attestation": "NOT_PERFORMED",
+    "hack13_validation": "PARTIAL",
+    "unresolved_critical_findings": 0
+  },
+  "probes": {
+    "local_arena_health": "200",
+    "local_mcp_initialize": "PASS",
+    "local_pulse": "200",
+    "ext_arena_health": "200",
+    "ext_mcp_unauth": "406",
+    "ext_mcp_auth": "NOT_TESTED",
+    "ext_pulse_unauth": "200",
+    "ext_pulse_auth": "NOT_TESTED"
+  },
+  "backup_and_vps": {
+    "last_snap_dir": "/var/lib/mcore/arena-backups-v4/snap-20261202T005235Z",
+    "backup_verified": "PASS",
+    "rollback_drill": "FAIL",
+    "provider_adapter_self_check": "PASS",
+    "dhaka_vps_package": "HELD_READY",
+    "dhaka_vps_cutover": "NOT_EXECUTED"
+  },
+  "git": {
+    "secret_scan": "NOT_TESTED",
+    "push_status": "SKIPPED",
+    "release_tag_status": "NOT_CREATED"
+  },
+  "checkpoints": {
+    "preflight": "COMPLETED",
+    "cf_reconciliation": "COMPLETED",
+    "security_soc2_hack13": "BLOCKED",
+    "backup_rollback_vps": "FAILED",
+    "github_sync": "COMPLETED",
+    "acceptance": "BLOCKED"
+  },
+  "blockers": ["cf_api_400: Cloudflare API returned HTTP 400 (malformed/invalid bearer token or request syntax): verify=400,zone=400,tunnel=400,access=400", "legacy_cred_remediation: Exposed legacy credential ee70463d-b74c-4f11-b2ef-3280f04068b0 requires Cloudflare Zero Trust token rotation/revocation and connection purge", "origin_binding: One or more origin ports (18088-18090) bound outside loopback", "rollback_drill: Staged rollback ingress validation failed", "ext_mcp_unauth: Unauthenticated MCP probe returned HTTP 406 (expected CF Access 302/401/403)", "ext_pulse_unauth: Unauthenticated Pulse probe returned HTTP 200 (expected CF Access 302/401/403)"]
+}

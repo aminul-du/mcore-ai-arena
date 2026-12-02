@@ -1,37 +1,44 @@
+#!/usr/bin/env python3
+"""Explicit DEMO / DEVELOPMENT / PRODUCTION provider mode adapter (MCORE-D8)."""
+import json
 import os
-from typing import Dict, Any
+import sys
 
-SUPPORTED_MODES = {"DEMO", "DEVELOPMENT", "PRODUCTION"}
-PROVIDERS = ("GEMINI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GROQ_API_KEY")
+VALID_MODES = {"DEMO", "DEVELOPMENT", "PRODUCTION"}
 
-def resolve_mode() -> str:
-    mode = os.environ.get("ARENA_MODE", "DEMO").strip().upper()
-    return mode if mode in SUPPORTED_MODES else "DEMO"
 
-def provider_key_status() -> Dict[str, str]:
-    return {k: ("CONFIGURED" if os.environ.get(k, "").strip() else "PENDING") for k in PROVIDERS}
+def get_mode() -> str:
+    mode = os.environ.get("MCORE_PROVIDER_MODE", "DEMO").strip().upper()
+    if mode not in VALID_MODES:
+        raise ValueError(f"Unsupported MCORE_PROVIDER_MODE: {mode}")
+    return mode
 
-def invoke_provider(provider: str, prompt: str) -> Dict[str, Any]:
-    mode = resolve_mode()
-    key_present = bool(os.environ.get(provider, "").strip())
-    if mode == "DEMO" or not key_present:
+
+def format_response(payload: dict, mode: str | None = None) -> dict:
+    active_mode = mode or get_mode()
+    if active_mode == "DEMO":
         return {
+            "mode": "DEMO",
             "simulated": True,
-            "mode": mode,
-            "provider": provider,
-            "prompt_echo": prompt[:120],
-            "output": f"[SIMULATED-{provider}-DEMO] Deterministic non-production response for: {prompt[:80]}",
+            "tag": "[SIMULATED-DEMO]",
+            "payload": payload,
         }
     return {
+        "mode": active_mode,
         "simulated": False,
-        "mode": mode,
-        "provider": provider,
-        "status": "READY_WITH_AUTHORIZED_CREDENTIAL",
+        "tag": f"[{active_mode}]",
+        "payload": payload,
     }
 
+
+def main() -> int:
+    demo_out = format_response({"status": "ok"}, mode="DEMO")
+    prod_out = format_response({"status": "ok"}, mode="PRODUCTION")
+    assert demo_out["simulated"] is True and demo_out["tag"].startswith("[SIMULATED-")
+    assert prod_out["simulated"] is False and prod_out["tag"] == "[PRODUCTION]"
+    print(json.dumps({"self_check": "PASS", "demo_tag": demo_out["tag"], "prod_tag": prod_out["tag"]}))
+    return 0
+
+
 if __name__ == "__main__":
-    import json
-    res = invoke_provider("GEMINI_API_KEY", "MCORE-D8 deterministic demo check")
-    assert res["simulated"] is True
-    assert "[SIMULATED-" in res["output"]
-    print(json.dumps({"demo_check": "VERIFIED", "simulated": res["simulated"], "keys": provider_key_status()}))
+    sys.exit(main())

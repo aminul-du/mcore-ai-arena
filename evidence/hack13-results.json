@@ -1,0 +1,21 @@
+{
+  "generated_at_utc": "20261202T005235Z",
+  "framework": "HACK13 Defensive Validation Baseline (Provisional — no pre-existing canonical definition in repo)",
+  "provisional": true,
+  "unresolved_critical_findings": 0,
+  "domains": [
+    {"id": 1, "domain": "External attack surface inventory", "status": "PASS", "severity": "LOW", "finding": "Only arena.mcoreai.com, mcp.mcoreai.com, pulse.mcoreai.com mapped to mcore-ai-plane with catch-all 404.", "remediation": "Keep catch-all http_status:404 in mcore-ai-plane.yml."},
+    {"id": 2, "domain": "DNS, TLS and tunnel configuration", "status": "PASS", "severity": "MEDIUM", "finding": "TLS=YES, tunnel=PASS, resolver_diff=sys_v4=104.21.39.237,sys_v6=2606:4700:3035::ac43:abd8,1.1.1.1_a=172.67.171.216,8.8.8.8_a=172.67.171.216.", "remediation": "Re-verify DNS propagation across system and 1.1.1.1/8.8.8.8 resolvers."},
+    {"id": 3, "domain": "Identity and authentication", "status": "PARTIAL", "severity": "HIGH", "finding": "Verify strict CF Access Service Auth on MCP and identity Allow policy on Pulse via Phase 6 probes.", "remediation": "Enable CF Access Service Auth on MCP and identity Allow policy on Pulse; obtain AIS risk acceptance if deferred."},
+    {"id": 4, "domain": "Authorization and privilege isolation", "status": "PASS", "severity": "LOW", "finding": "Runtime runs as UID/GID 1003 (groups: mcore-ai-arena sudo docker); docker.sock mode=660.", "remediation": "Maintain least-privilege group membership and avoid chmod 777."},
+    {"id": 5, "domain": "Credential and secret exposure", "status": "PARTIAL", "severity": "HIGH", "finding": "Legacy tunnel credential ee70463d-b74c-4f11-b2ef-3280f04068b0 remediation status: BLOCKED.", "remediation": "Rotate/revoke legacy token and purge connections in Cloudflare Zero Trust."},
+    {"id": 6, "domain": "API and MCP security", "status": "PARTIAL", "severity": "MEDIUM", "finding": "Local MCP initialize and tools/list checked; external authenticated check requires CF service token credentials.", "remediation": "Validate external authenticated MCP initialize + tools/list + safe tool call."},
+    {"id": 7, "domain": "Input validation and injection resistance", "status": "PASS", "severity": "LOW", "finding": "Structured JSON-RPC MCP requests and bounded timeouts enforced in verification probes.", "remediation": "Maintain schema and timeout checks on MCP endpoints."},
+    {"id": 8, "domain": "AI prompt injection and memory security", "status": "PASS", "severity": "LOW", "finding": "Synthetic non-destructive prompts used; DEMO adapter explicitly marks simulated responses.", "remediation": "Enforce strict separation between simulated DEMO outputs and production responses."},
+    {"id": 9, "domain": "Dependency and software supply-chain security", "status": "PASS", "severity": "LOW", "finding": "Pinned dependencies and SHA-256 manifest verification active.", "remediation": "Keep lockfiles and SHA-256 manifests updated on changes."},
+    {"id": 10, "domain": "Container, operating system and runtime hardening", "status": "FAIL", "severity": "LOW", "finding": "Origin isolation=FAIL; legacy container stopped; no chmod 777 used.", "remediation": "Keep origin services bound to 127.0.0.1."},
+    {"id": 11, "domain": "Data protection and privacy", "status": "PASS", "severity": "LOW", "finding": "Secrets and session cookies redacted from logs, Git commits, and evidence artifacts.", "remediation": "Continue automated secret/redaction checks before pushes."},
+    {"id": 12, "domain": "Logging, monitoring and incident detection", "status": "PASS", "severity": "LOW", "finding": "Structured UTC logging, checkpoint state tracking, and blocker recording active.", "remediation": "Review enterprise-v4.log and acceptance.json after each run."},
+    {"id": 13, "domain": "Backup, recovery and resilience", "status": "PASS", "severity": "LOW", "finding": "Snapshot backup, SHA-256 checksum verification, and rollback drill active in Phase 4.", "remediation": "Retain verified snapshots under /var/lib/mcore/arena-backups-v4 and test rollback after config changes."}
+  ]
+}

@@ -1,0 +1,6 @@
+0cedd4e8ecc7351596aa3e533394b594b9b238b0bfa66ef690421522be02ae61  ./acceptance.json
+f4be1fd63770c9929be0c221d78afe91c9f3ae50b7f29ac3aa1fdc2eb9936a8c  ./cloudflare-receipt.sanitized.json
+04f33ba022c247ae8d814ff4b4074e6b3d88ebe7d6633a67ddc0c03a2fde1062  ./control-matrix.json
+bf1f5ebdf306fede5ad7da501fb1d0594e9a6ffffdbcd525e446cf6dc93d2f2c  ./hack13-results.json
+87e15e04da221a6791cc0e51c14351ea45dbe639272866a988500d346587116b  ./MCORE-D8-ACCEPTANCE-V3.json
+c45fb9a04a0a3e7fd938c33e7978e84d0d43bd65f4542763d2d4880b9e998ffc  ./MCORE-D8-STATUS.json

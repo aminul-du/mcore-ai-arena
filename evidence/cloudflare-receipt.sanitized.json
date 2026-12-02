@@ -1,0 +1,18 @@
+{
+  "receipt_version": "4.0.0",
+  "recorded_at_utc": "20261202T005235Z",
+  "historical_cname_verified_at_utc": "2026-12-02T00:23:24.829Z",
+  "zone": "mcoreai.com",
+  "zone_id": "ad9e0e1a4da6538fbad49911b391b6ce",
+  "account_id": "41903f4febb2c66dffd4ffcae558e692",
+  "tunnel_name": "mcore-ai-plane",
+  "tunnel_uuid": "391d621e-508e-428d-8a14-452db9e825e8",
+  "target_cname": "391d621e-508e-428d-8a14-452db9e825e8.cfargotunnel.com",
+  "cloudflare_control_plane": "BLOCKED_HTTP_400_MALFORMED_TOKEN",
+  "cf_api_http_diag": "verify=400,zone=400,tunnel=400,access=400",
+  "dns_records": {
+    "arena.mcoreai.com": {"id": "005c02fc89fc48490a7006aded690651", "type": "CNAME", "content": "391d621e-508e-428d-8a14-452db9e825e8.cfargotunnel.com", "proxied": true, "ttl": "auto"},
+    "mcp.mcoreai.com": {"id": "29fb62604c7c851601f6749ffdec2e05", "type": "CNAME", "content": "391d621e-508e-428d-8a14-452db9e825e8.cfargotunnel.com", "proxied": true, "ttl": "auto"},
+    "pulse.mcoreai.com": {"id": "897a07502b65f8902381e693fc0f7783", "type": "CNAME", "content": "391d621e-508e-428d-8a14-452db9e825e8.cfargotunnel.com", "proxied": true, "ttl": "auto"}
+  }
+}
