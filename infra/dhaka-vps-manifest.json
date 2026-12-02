@@ -1,0 +1,11 @@
+{
+  "package_version": "1.1.0",
+  "prepared_at_utc": "20261202T001358Z",
+  "cutover_executed": false,
+  "migration_status": "PREPARED_CUTOVER_BLOCKED",
+  "target_runtime_user": {"name": "mcore-ai-arena", "uid": 1003, "gid": 1003},
+  "source_repo": "git@github.com:aminul-du/mcore-ai-arena.git",
+  "source_branch": "main",
+  "tunnel_uuid": "391d621e-508e-428d-8a14-452db9e825e8",
+  "ports": {"arena": 18088, "mcp": 18089, "pulse": 18090}
+}

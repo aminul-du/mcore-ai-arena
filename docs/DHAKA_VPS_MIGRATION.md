@@ -1,3 +1,3 @@
-# Bangladesh Dhaka VPS Migration Policy
-- **Status:** BLOCKED / NOT EXECUTED.
-- **Gate Requirement:** Separate AIS authorization and full MCORE-D8 acceptance validation are mandatory prior to any Dhaka VPS cutover.
+# Dhaka VPS Migration
+- **Status:** PREPARED / CUTOVER BLOCKED.
+- **Package:** `infra/dhaka-vps-manifest.json` and `/var/lib/mcore/arena-master/dhaka-vps-prep-package`. No cutover executed.

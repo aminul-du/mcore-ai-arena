@@ -1,34 +1,18 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "governance": "MCORE-UCIAA v3.4",
   "verification": "MCORE-D8",
   "host": "MCORE-FDR-AIS-001",
   "runtime_user": {"name": "mcore-ai-arena", "uid": 1003, "gid": 1003},
-  "repositories": {
-    "primary": "/srv/mcore/mcore-ai-arena",
-    "infra": "/home/mcore-ai-arena/mcore-ai-infra",
-    "remote": "git@github.com:aminul-du/mcore-ai-arena.git",
-    "branch": "main"
-  },
-  "tunnel": {
-    "name": "mcore-ai-plane",
-    "uuid": "391d621e-508e-428d-8a14-452db9e825e8",
-    "protocol": "quic",
-    "config_path": "/home/mcore-ai-arena/.cloudflared/mcore-ai-plane.yml",
-    "cname_target": "391d621e-508e-428d-8a14-452db9e825e8.cfargotunnel.com",
-    "ingress": [
-      {"hostname": "arena.mcoreai.com", "service": "http://127.0.0.1:18088"},
-      {"hostname": "mcp.mcoreai.com", "service": "http://127.0.0.1:18089"},
-      {"hostname": "pulse.mcoreai.com", "service": "http://127.0.0.1:18090"},
-      {"service": "http_status:404"}
-    ]
-  },
+  "tunnel": {"name": "mcore-ai-plane", "uuid": "391d621e-508e-428d-8a14-452db9e825e8", "cname_target": "391d621e-508e-428d-8a14-452db9e825e8.cfargotunnel.com", "protocol": "quic"},
   "dns": {
     "zone": "mcoreai.com",
-    "arena_record_id": "005c02fc89fc48490a7006aded690651",
-    "hostnames": ["arena.mcoreai.com", "mcp.mcoreai.com", "pulse.mcoreai.com"],
-    "proxied": true,
-    "ttl": 1
+    "zone_id": "ad9e0e1a4da6538fbad49911b391b6ce",
+    "records": {
+      "arena.mcoreai.com": "005c02fc89fc48490a7006aded690651",
+      "mcp.mcoreai.com": "29fb62604c7c851601f6749ffdec2e05",
+      "pulse.mcoreai.com": "897a07502b65f8902381e693fc0f7783"
+    }
   },
-  "dhaka_vps_migration": {"authorized": false, "status": "BLOCKED"}
+  "dhaka_vps_migration": {"prepared": true, "cutover_executed": false, "status": "BLOCKED"}
 }
