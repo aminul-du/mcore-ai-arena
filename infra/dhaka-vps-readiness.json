@@ -1,0 +1,10 @@
+{
+  "version": "2.0.0",
+  "prepared_at_utc": "20261202T001719Z",
+  "dhaka_vps_ready": "YES",
+  "cutover_executed": false,
+  "runtime_user": "mcore-ai-arena",
+  "uid": 1003,
+  "gid": 1003,
+  "tunnel_uuid": "391d621e-508e-428d-8a14-452db9e825e8"
+}
