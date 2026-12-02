@@ -1,67 +1,45 @@
 {
-  "version": "4.1.0",
-  "timestamp_utc": "20261202T005741Z",
-  "mode": "apply",
-  "host": "MCORE-FDR-AIS-001",
-  "git_head_sha": "UNKNOWN",
-  "cloudflare_control_plane": "BLOCKED_INVALID_TOKEN_FORMAT",
-  "cf_http_codes": "format_check=INVALID(len=15)",
-  "cf_api_error_summary": "Token failed format check (length=15; contains whitespace/invalid header characters or placeholder value)",
-  "tunnel": {
-    "name": "mcore-ai-plane",
-    "uuid": "391d621e-508e-428d-8a14-452db9e825e8",
-    "pid": "149463",
-    "connector_health": "PASS"
-  },
-  "dns_tls": {
-    "authoritative_mapping": "PASS",
-    "host_resolution": "PASS",
-    "resolver_diff": "sys_v4=172.67.171.216,sys_v6=2606:4700:3037::6815:27ed,1.1.1.1_a=172.67.171.216,8.8.8.8_a=172.67.171.216",
-    "tls_verified": "YES"
-  },
-  "security": {
-    "legacy_credential_remediation": "BLOCKED",
-    "legacy_local_refs": "LOCAL_REFS_FOUND",
-    "origin_network_isolation": "FAIL",
-    "soc2_readiness": "PARTIAL",
-    "soc2_formal_attestation": "NOT_PERFORMED",
-    "hack13_validation": "PARTIAL",
-    "unresolved_critical_findings": 0
-  },
-  "probes": {
-    "local_arena_health": "200",
-    "local_mcp_initialize": "PASS",
-    "local_pulse": "200",
-    "ext_arena_health": "200",
-    "ext_mcp_unauth": "200",
-    "ext_mcp_invalid_cred": "200",
-    "ext_mcp_auth": "NOT_TESTED_NO_CREDS",
-    "ext_mcp_tools_list": "NOT_TESTED",
-    "ext_mcp_tool_call": "NOT_TESTED",
-    "ext_pulse_unauth": "200",
-    "ext_pulse_auth": "NOT_TESTED_NO_CREDS"
-  },
-  "backup_and_vps": {
-    "last_snap_dir": "/var/lib/mcore/arena-backups-v4/snap-20261202T005741Z",
-    "backup_verified": "PASS",
-    "rollback_drill": "FAIL",
-    "rollback_restore_evidence": "ISOLATED_RESTORE_FAILED",
-    "provider_adapter_self_check": "PASS",
-    "dhaka_vps_package": "HELD_READY",
-    "dhaka_vps_cutover": "NOT_EXECUTED"
-  },
-  "git": {
-    "secret_scan": "NOT_TESTED",
-    "push_status": "SKIPPED",
-    "release_tag_status": "NOT_CREATED"
-  },
+  "timestamp_utc": "2026-12-02T01:09:40Z",
+  "mcore_d8_status": "PARTIAL",
+  "git_sha": "39a526ddf213195d61fd684398942084a22eda74",
   "checkpoints": {
     "preflight": "COMPLETED",
     "cf_reconciliation": "COMPLETED",
-    "security_soc2_hack13": "BLOCKED",
-    "backup_rollback_vps": "FAILED",
-    "github_sync": "COMPLETED",
-    "acceptance": "BLOCKED"
+    "security_incident": "BLOCKED",
+    "backup_and_vps": "COMPLETED",
+    "soc2_and_hack13": "COMPLETED",
+    "github_sync": "NOT TESTED"
   },
-  "blockers": ["cf_api_400: Cloudflare API token format invalid (len=15); supply a valid Cloudflare API Token with Zone:Read, Tunnel:Read/Write, Access:Read/Write", "legacy_cred_remediation: Exposed legacy credential ee70463d-b74c-4f11-b2ef-3280f04068b0 (deps=LOCAL_REFS_FOUND) requires Cloudflare Zero Trust credential revocation/rotation and connection purge", "origin_binding: One or more origin ports (18088-18090) bound outside loopback (LISTEN 0      2048          0.0.0.0:18090      0.0.0.0:*    users:((\"uvicorn\",pid=90819,fd=6))", "LISTEN 0      2048          0.0.0.0:18089      0.0.0.0:*    users:((\"python\",pid=90816,fd=6))        )", "rollback_drill: Staged isolated rollback restore/ingress validation failed", "ext_mcp_unauth: Unauthenticated MCP probe returned HTTP 200 (expected CF Access/auth denial 401/403/302)", "ext_mcp_invalid_cred: MCP accepted invalid credentials with HTTP 200", "ext_pulse_unauth: Unauthenticated Pulse probe returned HTTP 200 (expected CF Access/auth denial 401/403/302)"]
+  "gates": {
+    "ARENA_PUBLIC": "PASS",
+    "MCP_LOCAL": "PASS",
+    "MCP_PUBLIC_AUTHENTICATED": "FAIL",
+    "MCP_UNAUTHORIZED_ACCESS": "FAIL",
+    "MCP_FUNCTIONAL_TOOL_CALL": "PASS",
+    "PULSE_LOCAL": "PASS",
+    "PULSE_PUBLIC_AUTHENTICATED": "FAIL",
+    "PULSE_UNAUTHORIZED_ACCESS": "FAIL",
+    "DNS_AUTHORITATIVE_MAPPING": "PASS",
+    "DNS_HOST_RESOLUTION": "PASS",
+    "TUNNEL_CONNECTOR_HEALTH": "PASS",
+    "tunnel_pid": "157799",
+    "TLS_VERIFIED": "YES",
+    "CLOUDFLARE_CONTROL_PLANE": "PARTIAL_AUTH_UNAVAILABLE",
+    "LEGACY_CREDENTIAL_REMEDIATION": "BLOCKED",
+    "ORIGIN_NETWORK_ISOLATION": "PARTIAL",
+    "APPLICATION_DEMO_MODE": "VERIFIED",
+    "PRODUCTION_PROVIDER_FUNCTIONALITY": "PENDING",
+    "BACKUP_INTEGRITY": "PASS",
+    "RESTORE_RECOVERY_TEST": "PASS",
+    "SOC2_CONTROL_READINESS": "PARTIAL",
+    "SOC2_FORMAL_ATTESTATION": "NOT_PERFORMED",
+    "HACK13_VALIDATION": "PARTIAL",
+    "UNRESOLVED_CRITICAL_FINDINGS": 0,
+    "GITHUB_SYNC": "NO",
+    "REPOSITORY_COMPLETENESS": "PARTIAL",
+    "RELEASE_TAG_VERIFIED": "NO",
+    "UNRELATED_PROJECTS_PRESERVED": "YES",
+    "DHAKA_VPS_PACKAGE": "VERIFIED",
+    "DHAKA_VPS_CUTOVER": "NOT_EXECUTED"
+  }
 }

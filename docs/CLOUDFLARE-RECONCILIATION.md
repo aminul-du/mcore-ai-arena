@@ -1,9 +1,6 @@
-# Cloudflare DNS, Resolver Comparison, TLS & Control-Plane Reconciliation
-- **Recorded (UTC):** 20261202T005741Z
-- **Historical Receipt Baseline:** `2026-12-02T00:23:24.829Z`
-- **Cloudflare Control Plane:** `BLOCKED_INVALID_TOKEN_FORMAT` (`format_check=INVALID(len=15)`)
-- **Sanitized API Error Summary:** `Token failed format check (length=15; contains whitespace/invalid header characters or placeholder value)`
-- **DNS Authoritative Mapping:** `PASS`
-- **DNS Host Resolution:** `PASS` (`sys_v4=172.67.171.216,sys_v6=2606:4700:3037::6815:27ed,1.1.1.1_a=172.67.171.216,8.8.8.8_a=172.67.171.216`)
-- **TLS/TCP 443 Verification:** `YES`
-- **Tunnel Connector Health:** `PASS` (PID: `149463`)
+# Cloudflare DNS, Tunnel & Access Reconciliation
+
+- **Zone:** `mcoreai.com` (`ad9e0e1a4da6538fbad49911b391b6ce`) | **Account:** `41903f4febb2c66dffd4ffcae558e692`
+- **CNAME Records:** `arena.mcoreai.com` (`005c02fc89fc48490a7006aded690651`), `mcp.mcoreai.com` (`29fb62604c7c851601f6749ffdec2e05`), `pulse.mcoreai.com` (`897a07502b65f8902381e693fc0f7783`) -> `391d621e-508e-428d-8a14-452db9e825e8.cfargotunnel.com`.
+- **Resolver Snapshot:** `sys=104.21.39.237,v4=NONE,v6=NONE,1.1.1.1=104.21.39.237,8.8.8.8=104.21.39.237` | **TLS Verified:** `YES`.
+- **Control Plane Status:** `PARTIAL_AUTH_UNAVAILABLE`.
