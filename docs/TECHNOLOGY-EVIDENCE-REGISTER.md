@@ -25,3 +25,14 @@ Existing backend OpenAPI: PASS
 Workspace API and negative authorization tests: PASS
 Persistent job record storage: PASS
 Production acceptance: BLOCKED
+
+## Persistent runtime verification
+2026-12-02T09:54:14+06:00
+Token rotated: PASS
+Local monitoring scheduler: PASS
+Database backup and restore: PASS
+Persistent hybrid gateway: PASS
+Loopback isolation: PASS
+Provider execution: NOT TESTED
+SSH execution: NOT TESTED
+Production acceptance: BLOCKED
