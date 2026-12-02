@@ -1,15 +1,33 @@
-# MCore AI Arena — Master Architecture (v4.0)
+# MCORE AI ARENA v2.0.1 Master Architecture
 
-- **Host:** `MCORE-FDR-AIS-001` | **Runtime User:** `mcore-ai-arena` (UID/GID `1003/1003`)
-- **Repository:** `/srv/mcore/mcore-ai-arena` (`aminul-du/mcore-ai-arena`)
-- **Dedicated Tunnel:** `mcore-ai-plane` (`391d621e-508e-428d-8a14-452db9e825e8` -> `391d621e-508e-428d-8a14-452db9e825e8.cfargotunnel.com`, locally managed)
-
-## Canonical Domain & Origin Mapping
-
-| Domain | Local Origin | Access Policy |
-|---|---|---|
-| `arena.mcoreai.com` | `http://127.0.0.1:18088` | Public application |
-| `mcp.mcoreai.com` | `http://127.0.0.1:18089` | Authenticated AI clients |
-| `pulse.mcoreai.com` | `http://127.0.0.1:18090` | Authorized operators |
-
-All unrelated projects (`ais001`, `ais-pmsa-pmics-ducse`, `mcoreai.dev`) remain isolated and untouched.
+## 30-Domain Architecture Register
+- D01: Browser-Native UI Engine (Rust/WASM)
+- D02: Edge Execution (WebAssembly)
+- D03: AIS Tutor Visual Identity
+- D04: 7-Theme Corporate Design System
+- D05: MCP 2026-07-28 Router
+- D06: Sandboxed MCP Applications
+- D07: WebAuthn L3 / Passkeys / OIDC
+- D08: OWASP Agentic Top 10 2026
+- D09: OWASP LLM Top 10 2026
+- D10: OpenTelemetry GenAI Semantics
+- D11: Provider Capability Registry
+- D12: Resource-Aware Execution Placement
+- D13: Token Accounting & Quotas
+- D14: Persistent Workspaces & Jobs
+- D15: Secure Web SSH Terminal
+- D16: Data Sovereignty & Lineage
+- D17: Memory Provenance & Integrity
+- D18: Multi-User & Project Isolation
+- D19: Complete Observability
+- D20: Supply Chain Security (SBOM)
+- D21: SOC 2 & HACK13 Readiness
+- D22: Cost Attribution & Budgets
+- D23: Predictive Capacity Warnings
+- D24: Idempotency & Recovery
+- D25: Coding Workspace & Git Review
+- D26: Build/Test Management
+- D27: Memory Poisoning Defenses
+- D28: Agent/Service Identity
+- D29: Delegated Permissions
+- D30: Human Approval Workflows

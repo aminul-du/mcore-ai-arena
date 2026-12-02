@@ -13,3 +13,7 @@ __pycache__/
 .backups/
 *.bak
 *.bak.*
+/target/
+/frontend/node_modules/
+/frontend/dist/
+/.venv/
