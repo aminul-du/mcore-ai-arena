@@ -1,0 +1,96 @@
+{
+  "generated_at": "2026-12-02T01:55:46.922140+00:00",
+  "status_basis": "Historical evidence; no new acceptance tests",
+  "gaps": [
+    {
+      "id": "GAP-001",
+      "area": "Cloudflare",
+      "description": "API authorization",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "GAP-002",
+      "area": "Security",
+      "description": "Legacy credential revocation",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "GAP-003",
+      "area": "Security",
+      "description": "MCP authentication",
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-004",
+      "area": "Security",
+      "description": "Pulse authentication",
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-005",
+      "area": "Network",
+      "description": "Origin listener isolation",
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-006",
+      "area": "Recovery",
+      "description": "Isolated restore validation",
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-007",
+      "area": "Automation",
+      "description": "Master script runtime defects",
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-008",
+      "area": "DNS",
+      "description": "Resolver consistency",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "GAP-009",
+      "area": "Security",
+      "description": "SOC 2 control readiness",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "GAP-010",
+      "area": "Security",
+      "description": "HACK13 acceptance",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "GAP-011",
+      "area": "UI/UX",
+      "description": "Enterprise UI redesign",
+      "status": "PLANNED"
+    },
+    {
+      "id": "GAP-012",
+      "area": "Deployment",
+      "description": "Dhaka VPS cutover",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "id": "GAP-013",
+      "area": "Provider",
+      "description": "Production functional tests",
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "GAP-014",
+      "area": "Portability",
+      "description": "Clean checkout deployment",
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "GAP-015",
+      "area": "Repository",
+      "description": "External shared module completeness",
+      "status": "UNVERIFIED"
+    }
+  ]
+}

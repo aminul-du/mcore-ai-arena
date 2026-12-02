@@ -1,0 +1,11 @@
+{
+  "generated_at": "2026-12-02T01:55:46.922140+00:00",
+  "release_type": "development-baseline",
+  "requested_tag": "v1.0.0-uiux-baseline",
+  "mcore_d8": "PARTIAL",
+  "soc2_attestation": "NOT PERFORMED",
+  "hack13_acceptance": "UNVERIFIED",
+  "production_acceptance": false,
+  "vps_cutover": "NOT EXECUTED",
+  "service_mutation": false
+}
