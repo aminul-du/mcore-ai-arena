@@ -1,5 +1,5 @@
 # Decision Log
-1. Unified all Arena infrastructure (`infra/`, `deploy/bootstrap.sh`, `docs/`) inside `aminul-du/mcore-ai-arena` (`main`).
-2. Isolated runtime under `mcore-ai-arena` (`UID 1003`) without modifying `mcoreai` (`UID 1000`) workloads.
-3. Pinned `mcp>=1.0.0,<2.0.0` to preserve `from mcp.server.fastmcp import FastMCP`.
-4. Retired container `mcore-ai-arena-cloudflared-1` due to exposed `--token` (`ee70463d-b74c-4f11-b2ef-3280f04068b0`) in earlier process logs.
+1. Standardize Arena runtime ownership under `mcore-ai-arena` (UID/GID 1003) on `MCORE-FDR-AIS-001`.
+2. Retain existing tunnel `mcore-ai-plane` (`391d621e-508e-428d-8a14-452db9e825e8`) as the single Arena tunnel; never create duplicate tunnels.
+3. Preserve unrelated AIS001, AIS-PMSA-PMICS-DUCSE, and tunnel `78d7fa3b-c30b-44eb-a474-d3d0aa2d963d` workloads.
+4. Require explicit AIS authorization before executing any Bangladesh Dhaka VPS migration cutover.

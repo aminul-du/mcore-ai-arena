@@ -1,4 +1,6 @@
 # Execution Checkpoint
-- **Source Host:** `MCORE-FDR-AIS-001`
-- **Repository:** `/srv/mcore/mcore-ai-arena` (`main`)
-- **Next Step:** Confirm `mcp.mcoreai.com` and `pulse.mcoreai.com` DNS CNAME propagation, then execute Dhaka VPS cutover using `deploy/bootstrap.sh`.
+- **Run Timestamp (UTC):** 20261202T000410Z
+- **Mode:** apply
+- **Checkpoint Stage:** 0
+- **Backup Snapshot:** none
+- **Cloudflare Coordination Receipt:** /var/lib/mcore/arena-master/cloudflare-receipt.json

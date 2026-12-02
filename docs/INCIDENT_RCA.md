@@ -1,0 +1,4 @@
+# Incident Root Cause Analysis — HTTP 530 & Missing DNS
+- **Symptom:** `arena.mcoreai.com` returned HTTP 530 (observed code: 1033, Ray: a63612db6817f5a8-DAC); `mcp.mcoreai.com` and `pulse.mcoreai.com` had no DNS records.
+- **Root Cause:** DNS record `005c02fc89fc48490a7006aded690651` for `arena.mcoreai.com` targeted legacy UUID `ee70463d-b74c-4f11-b2ef-3280f04068b0` while local reconciliation converged on `mcore-ai-plane` (`391d621e-508e-428d-8a14-452db9e825e8`), and `mcp`/`pulse` DNS CNAMEs were not yet provisioned.
+- **Remediation:** Align `/home/mcore-ai-arena/.cloudflared/mcore-ai-plane.yml` and `mcoreai.com` DNS CNAMEs (`arena`, `mcp`, `pulse`) to `391d621e-508e-428d-8a14-452db9e825e8.cfargotunnel.com` and remediate/rotate credentials associated with `ee70463d-b74c-4f11-b2ef-3280f04068b0`.
