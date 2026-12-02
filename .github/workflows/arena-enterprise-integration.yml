@@ -1,0 +1,41 @@
+name: Arena Enterprise Integration
+on:
+  push:
+    branches: [feature/enterprise-uiux-v21-migration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14.0"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.13.1"
+      - name: Python compatibility
+        run: |
+          python -m pip install --only-binary=:all: -r backend/requirements.lock
+          python -m pip check
+          python tests/integration/test_workspace.py
+      - name: Frontend build
+        working-directory: frontend
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          npm audit --audit-level=high
+      - name: Browser source contract
+        run: node tests/browser/preview-contract.cjs
+      - name: Rust and WASM
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup target add --toolchain 1.100.1 wasm32-unknown-unknown
+          cargo +1.100.1 test --workspace --locked
+          cargo +1.100.1 build --release --locked -p arena-gateway
+          cargo +1.100.1 build --release --locked -p arena-wasm --target wasm32-unknown-unknown
