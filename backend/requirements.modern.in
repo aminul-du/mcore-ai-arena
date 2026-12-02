@@ -1,0 +1,5 @@
+redis==5.2.1
+fastapi
+pydantic>=2.12,<3
+uvicorn[standard]
+httpx

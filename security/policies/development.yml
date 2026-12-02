@@ -1,0 +1,8 @@
+# Arena development authorization policy
+default: deny
+provider_execution: disabled
+ssh_execution: disabled
+job_execution: disabled
+workspace_access: bearer-token
+bind_address: 127.0.0.1
+production_promotion: ais-approval-required
