@@ -1,14 +1,14 @@
 {
   "timestamp_utc": "2026-12-02T01:09:40Z",
   "mcore_d8_status": "PARTIAL",
-  "git_sha": "39a526ddf213195d61fd684398942084a22eda74",
+  "git_sha": "60e64af49d4740a90e6a82ddd6a6fb871c6e8fde",
   "checkpoints": {
     "preflight": "COMPLETED",
     "cf_reconciliation": "COMPLETED",
     "security_incident": "BLOCKED",
     "backup_and_vps": "COMPLETED",
     "soc2_and_hack13": "COMPLETED",
-    "github_sync": "NOT TESTED"
+    "github_sync": "COMPLETED"
   },
   "gates": {
     "ARENA_PUBLIC": "PASS",
@@ -35,8 +35,8 @@
     "SOC2_FORMAL_ATTESTATION": "NOT_PERFORMED",
     "HACK13_VALIDATION": "PARTIAL",
     "UNRESOLVED_CRITICAL_FINDINGS": 0,
-    "GITHUB_SYNC": "NO",
-    "REPOSITORY_COMPLETENESS": "PARTIAL",
+    "GITHUB_SYNC": "YES",
+    "REPOSITORY_COMPLETENESS": "VERIFIED",
     "RELEASE_TAG_VERIFIED": "NO",
     "UNRELATED_PROJECTS_PRESERVED": "YES",
     "DHAKA_VPS_PACKAGE": "VERIFIED",
