@@ -1,0 +1,6 @@
+[package]
+name = "mcore-arena-wasm-core"
+version = "2.1.0"
+edition = "2021"
+[lib]
+crate-type = ["cdylib", "rlib"]
