@@ -1,0 +1,100 @@
+openapi: 3.1.0
+info:
+  title: MCore GCM Control Plane API
+  version: 1.0.0
+  description: Proposed provider-neutral API. Mutating operations are disabled in the initial read-only release.
+servers:
+  - url: https://gcm-api.mcoreai.com/api/v1
+    description: Planned production endpoint; not yet deployed
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Control-plane health
+      security: []
+      responses:
+        '200':
+          description: Health and component status
+  /providers:
+    get:
+      summary: List configured provider connections
+      responses:
+        '200':
+          description: Provider registry
+  /providers/{providerId}/health:
+    get:
+      summary: Provider adapter health and freshness
+      parameters:
+        - in: path
+          name: providerId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Adapter health }
+        '404': { description: Provider not found }
+  /inventory:
+    get:
+      summary: Query normalized infrastructure inventory
+      parameters:
+        - in: query
+          name: provider
+          schema: { type: string }
+        - in: query
+          name: resourceType
+          schema: { type: string, enum: [cluster, host, workload, network, storage, image] }
+        - in: query
+          name: freshness
+          schema: { type: string, enum: [fresh, stale, any], default: any }
+      responses:
+        '200': { description: Normalized inventory page }
+  /capabilities:
+    get:
+      summary: List provider capabilities and policy restrictions
+      responses:
+        '200': { description: Capability matrix }
+  /metrics:
+    get:
+      summary: Query normalized metrics
+      parameters:
+        - in: query
+          name: resourceId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: from
+          required: true
+          schema: { type: string, format: date-time }
+        - in: query
+          name: to
+          required: true
+          schema: { type: string, format: date-time }
+      responses:
+        '200': { description: Metric series with units and source }
+  /jobs:
+    get:
+      summary: List orchestration jobs
+      responses:
+        '200': { description: Job history }
+    post:
+      summary: Submit a validated job intent
+      description: Disabled in read-only v1.0 until policy, approval, idempotency and audit gates pass.
+      responses:
+        '403': { description: Mutating actions disabled by policy }
+  /jobs/{jobId}:
+    get:
+      summary: Get job state and reconciliation evidence
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Job details }
+        '404': { description: Job not found }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
