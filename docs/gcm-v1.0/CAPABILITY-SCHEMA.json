@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MCore Provider Capability Descriptor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "provider",
+    "adapterVersion",
+    "apiVersion",
+    "capabilities",
+    "observedAt"
+  ],
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": [
+        "ganeti",
+        "proxmox",
+        "openstack",
+        "aws",
+        "gcp",
+        "azure"
+      ]
+    },
+    "providerAccountRef": {
+      "type": "string"
+    },
+    "adapterVersion": {
+      "type": "string"
+    },
+    "apiVersion": {
+      "type": "string"
+    },
+    "observedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "health": {
+      "type": "string",
+      "enum": [
+        "healthy",
+        "degraded",
+        "unavailable",
+        "unknown"
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resource",
+          "operation",
+          "state"
+        ],
+        "properties": {
+          "resource": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "supported",
+              "unsupported",
+              "preview",
+              "disabled_by_policy",
+              "requires_approval"
+            ]
+          },
+          "evidenceRef": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
