@@ -1,0 +1,33 @@
+gcm:
+  environment: development
+  mode: read_only
+  api:
+    host: 127.0.0.1
+    port: 18100
+  database:
+    dsn_env: GCM_DATABASE_URL
+  redis:
+    url_env: GCM_REDIS_URL
+  security:
+    issuer_env: GCM_OIDC_ISSUER
+    audience: mcore-gcm
+    secret_store: external
+  telemetry:
+    retention_days: 30
+    freshness_warning_seconds: 300
+  providers:
+    ganeti:
+      enabled: false
+      endpoint_env: GANETI_RAPI_URL
+      username_env: GANETI_RAPI_USERNAME
+      password_env: GANETI_RAPI_PASSWORD
+      access_mode: read_only
+    proxmox: { enabled: false }
+    openstack: { enabled: false }
+    aws: { enabled: false }
+    gcp: { enabled: false }
+    azure: { enabled: false }
+  safety:
+    writes_enabled: false
+    automatic_failover_enabled: false
+    require_approval_for_mutations: true
