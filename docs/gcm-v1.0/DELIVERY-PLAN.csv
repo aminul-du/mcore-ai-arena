@@ -1,0 +1,16 @@
+id,phase,workstream,deliverable,priority,acceptance_criteria,dependency,status
+GCM-001,0,Governance,Architecture decision and scope lock,P0,Approved ADR and versioned baseline,Owner approval,planned
+GCM-002,0,Repository,Feature branch and isolated GCM workspace,P0,No changes to main; baseline SHA recorded,GitHub access,done
+GCM-003,1,Platform,Service skeleton and health endpoint,P0,Local health endpoint with tests,Runtime decision,planned
+GCM-004,1,Domain,Normalized provider and inventory models,P0,Schema validation and migration tests,Architecture,planned
+GCM-005,1,Adapter,Read-only Ganeti RAPI adapter,P0,Mock contract tests and lab connectivity,Test cluster + read-only credentials,planned
+GCM-006,1,API,Inventory and provider health endpoints,P0,OpenAPI validation and auth tests,Domain models,planned
+GCM-007,1,UI,Control Center integration,P1,Provider health and inventory show freshness,API,planned
+GCM-008,2,Observability,Metrics events and audit pipeline,P1,Correlation IDs and source provenance,Service skeleton,planned
+GCM-009,2,Intelligence,Rules-based predictive visibility,P1,Explainable alerts with confidence and data freshness,Telemetry history,planned
+GCM-010,2,MCP,Read-only MCP tools,P1,Tool allowlist and scope tests,MCP identity controls,planned
+GCM-011,3,Security,Approval and policy enforcement,P0,Negative tests deny unauthorized actions,Identity provider,planned
+GCM-012,3,Automation,Dry-run job planner,P1,No provider writes; plans are reproducible,Policy engine,planned
+GCM-013,4,Provider,Proxmox and OpenStack discovery adapters,P2,Adapter conformance reports,Contract stable,backlog
+GCM-014,4,Provider,AWS GCP and Azure discovery adapters,P2,Adapter conformance reports,Contract stable,backlog
+GCM-015,5,Release,Production readiness and controlled rollout,P0,All release gates pass and owner approves,Security and ops sign-off,blocked
