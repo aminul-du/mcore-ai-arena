@@ -1,0 +1,23 @@
+{
+  "project": "AIS-MCore-Cloud",
+  "release": "MCore GCM v1.0",
+  "created": "2026-12-11",
+  "repository": "aminul-du/mcore-ai-arena",
+  "branch": "feature/mcore-gcm-v1.0-foundation",
+  "baselineCommit": "6f3bd81af481488aaab897a5eb2f22bd1759c575",
+  "files": [
+    "README.md",
+    "ARCHITECTURE.md",
+    "PROVIDER-CONTRACT.md",
+    "API-OPENAPI.yaml",
+    "CAPABILITY-SCHEMA.json",
+    "SECURITY-THREAT-MODEL.md",
+    "DELIVERY-PLAN.csv",
+    "TEST-AND-ACCEPTANCE.md",
+    "DEPLOYMENT-RUNBOOK.md",
+    "ADR-001-provider-neutral-control-plane.md",
+    "GCM-FLOWCHART.mmd",
+    "CONFIG.example.yaml"
+  ],
+  "integrityPolicy": "SHA-256 checksums generated for exported package; no secrets included."
+}
